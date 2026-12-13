@@ -15,3 +15,10 @@ sealed class EstadoRecordatorio {
     object EnCurso : EstadoRecordatorio()
     object Completado : EstadoRecordatorio()
 }
+
+/** Si el servidor ya confirmó el último cambio local. */
+sealed class EstadoSincronizacion {
+    object Pendiente : EstadoSincronizacion()
+    object Sincronizado : EstadoSincronizacion()
+    object ConError : EstadoSincronizacion()
+}

@@ -24,3 +24,16 @@ fun EstadoRecordatorio.texto(): String = when (this) {
     EstadoRecordatorio.EnCurso -> "En curso"
     EstadoRecordatorio.Completado -> "Completado"
 }
+
+fun EstadoSincronizacion.texto(): String = when (this) {
+    EstadoSincronizacion.Pendiente -> "Pendiente de sincronizar"
+    EstadoSincronizacion.Sincronizado -> "Sincronizado"
+    EstadoSincronizacion.ConError -> "Error al sincronizar, se va a reintentar"
+}
+
+/** Pendiente -> En curso -> Completado. Un completado no avanza más. */
+fun EstadoRecordatorio.siguiente(): EstadoRecordatorio? = when (this) {
+    EstadoRecordatorio.Pendiente -> EstadoRecordatorio.EnCurso
+    EstadoRecordatorio.EnCurso -> EstadoRecordatorio.Completado
+    EstadoRecordatorio.Completado -> null
+}

@@ -2,18 +2,21 @@ package com.example.recordatorios.ui.screens
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
@@ -27,6 +30,7 @@ import com.example.recordatorios.data.DatosSimulados
 import com.example.recordatorios.domain.Recordatorio
 import com.example.recordatorios.domain.estaVencido
 import com.example.recordatorios.domain.fechaTexto
+import com.example.recordatorios.domain.siguiente
 import com.example.recordatorios.domain.texto
 import com.example.recordatorios.ui.components.MensajeEstado
 import com.example.recordatorios.ui.state.DetalleUiState
@@ -36,6 +40,8 @@ import com.example.recordatorios.ui.theme.RecordatoriosTheme
 @Composable
 fun DetalleRecordatorioScreen(
     uiState: DetalleUiState,
+    onAvanzarEstado: () -> Unit,
+    onEliminar: () -> Unit,
     onVolver: () -> Unit
 ) {
     Scaffold(
@@ -64,13 +70,18 @@ fun DetalleRecordatorioScreen(
                 )
 
             is DetalleUiState.Encontrado ->
-                DetalleRecordatorio(uiState.recordatorio, modifier)
+                DetalleRecordatorio(uiState.recordatorio, onAvanzarEstado, onEliminar, modifier)
         }
     }
 }
 
 @Composable
-private fun DetalleRecordatorio(recordatorio: Recordatorio, modifier: Modifier = Modifier) {
+private fun DetalleRecordatorio(
+    recordatorio: Recordatorio,
+    onAvanzarEstado: () -> Unit,
+    onEliminar: () -> Unit,
+    modifier: Modifier = Modifier
+) {
     val sinDato = stringResource(R.string.sin_dato)
     val fecha = recordatorio.fechaTexto()?.let {
         if (recordatorio.estaVencido()) stringResource(R.string.fecha_vencida, it) else it
@@ -94,11 +105,26 @@ private fun DetalleRecordatorio(recordatorio: Recordatorio, modifier: Modifier =
                 Dato(stringResource(R.string.dato_estado), recordatorio.estado.texto())
                 Dato(stringResource(R.string.dato_fecha_limite), fecha ?: sinDato)
                 Dato(stringResource(R.string.dato_ubicacion), recordatorio.ubicacion?.descripcion ?: sinDato)
-                Dato(
-                    stringResource(R.string.dato_sincronizado),
-                    stringResource(if (recordatorio.sincronizado) R.string.si else R.string.no)
-                )
+                Dato(stringResource(R.string.dato_sincronizado), recordatorio.sincronizacion.texto())
                 Dato(stringResource(R.string.dato_id), recordatorio.id.toString())
+            }
+        }
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(top = 16.dp),
+            horizontalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            // Un completado ya no puede avanzar
+            Button(
+                onClick = onAvanzarEstado,
+                enabled = recordatorio.estado.siguiente() != null,
+                modifier = Modifier.weight(1f)
+            ) {
+                Text(stringResource(R.string.avanzar_estado))
+            }
+            OutlinedButton(onClick = onEliminar, modifier = Modifier.weight(1f)) {
+                Text(stringResource(R.string.eliminar))
             }
         }
     }
@@ -116,6 +142,6 @@ private fun Dato(etiqueta: String, valor: String) {
 @Composable
 private fun DetallePreview() {
     RecordatoriosTheme {
-        DetalleRecordatorioScreen(DetalleUiState.Encontrado(DatosSimulados.recordatorios[1]), onVolver = {})
+        DetalleRecordatorioScreen(DetalleUiState.Encontrado(DatosSimulados.recordatorios[1]), {}, {}, {})
     }
 }

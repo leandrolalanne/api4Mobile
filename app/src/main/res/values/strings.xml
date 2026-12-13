@@ -9,10 +9,8 @@
     <string name="cargando_recordatorios">Cargando recordatorios…</string>
     <string name="lista_vacia">Todavía no tenés recordatorios</string>
     <string name="crear_recordatorio">Crear recordatorio</string>
-    <string name="reintentar">Reintentar</string>
     <string name="opciones_prueba">Opciones de prueba</string>
     <string name="simular_vacio">Simular lista vacía</string>
-    <string name="simular_error_carga">Simular error de carga</string>
     <string name="simular_error_guardado">Simular error al guardar</string>
     <string name="guardar_tema_invalido">Guardar tema inválido</string>
     <string name="restaurar_datos">Restaurar datos</string>
@@ -44,11 +42,11 @@
     <string name="dato_fecha_limite">Fecha límite</string>
     <string name="fecha_vencida">%1$s (vencido)</string>
     <string name="dato_ubicacion">Ubicación</string>
-    <string name="dato_sincronizado">Sincronizado</string>
+    <string name="dato_sincronizado">Sincronización</string>
     <string name="dato_id">Identificador</string>
     <string name="sin_dato">Sin datos</string>
-    <string name="si">Sí</string>
-    <string name="no">No</string>
+    <string name="avanzar_estado">Avanzar estado</string>
+    <string name="eliminar">Eliminar</string>
 
     <!-- Configuración -->
     <string name="titulo_configuracion">Configuración</string>

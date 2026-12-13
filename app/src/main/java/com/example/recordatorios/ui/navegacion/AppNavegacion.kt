@@ -36,7 +36,7 @@ fun AppNavegacion(
     configuracionViewModel: ConfiguracionViewModel,
     navController: NavHostController = rememberNavController()
 ) {
-    // Se crea fuera del NavHost para poder recargar el listado después de guardar
+    // La lista observa Room: al guardar, actualizar o eliminar se actualiza sola
     val listaViewModel: ListaRecordatoriosViewModel = viewModel()
 
     NavHost(navController = navController, startDestination = Rutas.LISTA) {
@@ -48,9 +48,7 @@ fun AppNavegacion(
                 onCrearRecordatorio = { navController.navigate(Rutas.CREAR) },
                 onRecordatorioClick = { id -> navController.navigate(Rutas.detalle(id)) },
                 onConfiguracion = { navController.navigate(Rutas.CONFIGURACION) },
-                onReintentar = listaViewModel::reintentar,
                 onSimularVacio = listaViewModel::simularVacio,
-                onSimularErrorDeCarga = listaViewModel::simularErrorDeCarga,
                 onSimularErrorAlGuardar = listaViewModel::simularErrorAlGuardar,
                 onGuardarTemaInvalido = configuracionViewModel::guardarTemaInvalido,
                 onRestaurarDatos = listaViewModel::restaurarDatos
@@ -64,7 +62,6 @@ fun AppNavegacion(
             // Después de guardar se vuelve al listado sin agregar otra copia al historial
             LaunchedEffect(uiState.envio) {
                 if (uiState.envio == EstadoEnvio.Exito) {
-                    listaViewModel.cargarRecordatorios()
                     navController.popBackStack()
                 }
             }
@@ -88,11 +85,18 @@ fun AppNavegacion(
             val id = entrada.arguments?.getInt(Rutas.ARG_ID) ?: 0
             val viewModel: DetalleRecordatorioViewModel = viewModel()
             val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+            val eliminado by viewModel.eliminado.collectAsStateWithLifecycle()
 
             LaunchedEffect(id) { viewModel.cargar(id) }
+            // Se vuelve recién cuando Room terminó de eliminarlo
+            LaunchedEffect(eliminado) {
+                if (eliminado) navController.popBackStack()
+            }
 
             DetalleRecordatorioScreen(
                 uiState = uiState,
+                onAvanzarEstado = viewModel::avanzarEstado,
+                onEliminar = viewModel::eliminar,
                 onVolver = { navController.popBackStack() }
             )
         }

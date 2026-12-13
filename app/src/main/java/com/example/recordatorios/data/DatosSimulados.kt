@@ -11,7 +11,7 @@ import java.time.LocalDate
 
 private const val TAG = "DatosSimulados"
 
-/** Datos de prueba. Todavía no hay base de datos ni servidor. */
+/** Datos de ejemplo. Se cargan en la base con "Restaurar datos". */
 object DatosSimulados {
 
     val trabajo = Categoria(1, "Trabajo")

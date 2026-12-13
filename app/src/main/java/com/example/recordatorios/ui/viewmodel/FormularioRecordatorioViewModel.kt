@@ -2,7 +2,7 @@ package com.example.recordatorios.ui.viewmodel
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.example.recordatorios.data.RepositorioEnMemoria
+import com.example.recordatorios.data.Dependencias
 import com.example.recordatorios.data.RepositorioRecordatorios
 import com.example.recordatorios.domain.Categoria
 import com.example.recordatorios.domain.EstadoRecordatorio
@@ -23,7 +23,7 @@ import kotlinx.coroutines.launch
 import java.io.IOException
 
 class FormularioRecordatorioViewModel(
-    private val repositorio: RepositorioRecordatorios = RepositorioEnMemoria
+    private val repositorio: RepositorioRecordatorios = Dependencias.repositorio
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(FormularioUiState(categorias = repositorio.obtenerCategorias()))
@@ -70,7 +70,7 @@ class FormularioRecordatorioViewModel(
         viewModelScope.launch {
             try {
                 val nuevo = Recordatorio(
-                    id = repositorio.obtenerProximoId(),
+                    id = 0, // Room asigna el id al insertar
                     titulo = actual.titulo.trim(),
                     categoria = categoria,
                     prioridad = prioridad,

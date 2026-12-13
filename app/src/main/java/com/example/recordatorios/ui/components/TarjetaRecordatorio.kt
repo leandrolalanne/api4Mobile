@@ -25,6 +25,7 @@ import androidx.compose.ui.unit.dp
 import com.example.recordatorios.R
 import com.example.recordatorios.domain.Categoria
 import com.example.recordatorios.domain.EstadoRecordatorio
+import com.example.recordatorios.domain.EstadoSincronizacion
 import com.example.recordatorios.domain.Prioridad
 import com.example.recordatorios.domain.Recordatorio
 import com.example.recordatorios.domain.estaVencido
@@ -88,6 +89,11 @@ fun TarjetaRecordatorio(
             recordatorio.ubicacion?.let {
                 Text(it.descripcion, style = MaterialTheme.typography.bodySmall)
             }
+            Text(
+                text = recordatorio.sincronizacion.texto(),
+                style = MaterialTheme.typography.labelSmall,
+                color = colorSincronizacion(recordatorio.sincronizacion)
+            )
         }
     }
 }
@@ -109,6 +115,13 @@ private fun colorPrioridad(prioridad: Prioridad): Color = when (prioridad) {
     Prioridad.Alta -> PrioridadAlta
     Prioridad.Media -> PrioridadMedia
     Prioridad.Baja -> PrioridadBaja
+}
+
+@Composable
+private fun colorSincronizacion(estado: EstadoSincronizacion): Color = when (estado) {
+    EstadoSincronizacion.Pendiente -> MaterialTheme.colorScheme.tertiary
+    EstadoSincronizacion.Sincronizado -> MaterialTheme.colorScheme.outline
+    EstadoSincronizacion.ConError -> MaterialTheme.colorScheme.error
 }
 
 @Preview(showBackground = true)

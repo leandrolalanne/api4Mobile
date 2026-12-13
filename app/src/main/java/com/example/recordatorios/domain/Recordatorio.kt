@@ -15,7 +15,7 @@ data class Recordatorio(
     val descripcion: String? = null,
     val fechaLimite: LocalDate? = null,
     val ubicacion: Ubicacion? = null,
-    val sincronizado: Boolean = false
+    val sincronizacion: EstadoSincronizacion = EstadoSincronizacion.Pendiente
 )
 
 data class Categoria(

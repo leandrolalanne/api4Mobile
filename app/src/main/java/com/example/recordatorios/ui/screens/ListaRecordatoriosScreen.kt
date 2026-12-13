@@ -51,9 +51,7 @@ fun ListaRecordatoriosScreen(
     onCrearRecordatorio: () -> Unit,
     onRecordatorioClick: (Int) -> Unit,
     onConfiguracion: () -> Unit,
-    onReintentar: () -> Unit,
     onSimularVacio: () -> Unit,
-    onSimularErrorDeCarga: () -> Unit,
     onSimularErrorAlGuardar: () -> Unit,
     onGuardarTemaInvalido: () -> Unit,
     onRestaurarDatos: () -> Unit
@@ -66,10 +64,7 @@ fun ListaRecordatoriosScreen(
                     IconButton(onClick = onConfiguracion) {
                         Icon(Icons.Filled.Settings, contentDescription = stringResource(R.string.titulo_configuracion))
                     }
-                    MenuSimulacion(
-                        onSimularVacio, onSimularErrorDeCarga, onSimularErrorAlGuardar,
-                        onGuardarTemaInvalido, onRestaurarDatos
-                    )
+                    MenuSimulacion(onSimularVacio, onSimularErrorAlGuardar, onGuardarTemaInvalido, onRestaurarDatos)
                 }
             )
         },
@@ -93,12 +88,7 @@ fun ListaRecordatoriosScreen(
                 )
 
             is ListaUiState.Error ->
-                MensajeEstado(
-                    uiState.mensaje,
-                    modifier,
-                    textoBoton = stringResource(R.string.reintentar),
-                    onBotonClick = onReintentar
-                )
+                MensajeEstado(uiState.mensaje, modifier)
 
             is ListaUiState.ConDatos ->
                 ListaRecordatorios(uiState.recordatorios, onRecordatorioClick, modifier)
@@ -110,7 +100,6 @@ fun ListaRecordatoriosScreen(
 @Composable
 private fun MenuSimulacion(
     onSimularVacio: () -> Unit,
-    onSimularErrorDeCarga: () -> Unit,
     onSimularErrorAlGuardar: () -> Unit,
     onGuardarTemaInvalido: () -> Unit,
     onRestaurarDatos: () -> Unit
@@ -123,7 +112,6 @@ private fun MenuSimulacion(
     DropdownMenu(expanded = abierto, onDismissRequest = { abierto = false }) {
         val opciones = listOf(
             R.string.simular_vacio to onSimularVacio,
-            R.string.simular_error_carga to onSimularErrorDeCarga,
             R.string.simular_error_guardado to onSimularErrorAlGuardar,
             R.string.guardar_tema_invalido to onGuardarTemaInvalido,
             R.string.restaurar_datos to onRestaurarDatos
@@ -186,7 +174,7 @@ private fun ListaRecordatorios(
 @Composable
 private fun ListaPreview(uiState: ListaUiState) {
     RecordatoriosTheme {
-        ListaRecordatoriosScreen(uiState, {}, {}, {}, {}, {}, {}, {}, {}, {})
+        ListaRecordatoriosScreen(uiState, {}, {}, {}, {}, {}, {}, {})
     }
 }
 
@@ -200,4 +188,4 @@ private fun VaciaPreview() = ListaPreview(ListaUiState.Vacia)
 
 @Preview(showBackground = true, name = "Error")
 @Composable
-private fun ErrorPreview() = ListaPreview(ListaUiState.Error("No se pudieron cargar los recordatorios"))
+private fun ErrorPreview() = ListaPreview(ListaUiState.Error("No se pudieron leer los recordatorios guardados."))
