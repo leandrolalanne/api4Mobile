@@ -10,6 +10,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.MoreVert
+import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -37,7 +38,6 @@ import com.example.recordatorios.data.DatosSimulados
 import com.example.recordatorios.domain.Prioridad
 import com.example.recordatorios.domain.Recordatorio
 import com.example.recordatorios.domain.filtrarPorPrioridad
-import com.example.recordatorios.domain.ordenarPorPrioridad
 import com.example.recordatorios.domain.pendientes
 import com.example.recordatorios.ui.components.MensajeEstado
 import com.example.recordatorios.ui.components.TarjetaRecordatorio
@@ -50,10 +50,12 @@ fun ListaRecordatoriosScreen(
     uiState: ListaUiState,
     onCrearRecordatorio: () -> Unit,
     onRecordatorioClick: (Int) -> Unit,
+    onConfiguracion: () -> Unit,
     onReintentar: () -> Unit,
     onSimularVacio: () -> Unit,
     onSimularErrorDeCarga: () -> Unit,
     onSimularErrorAlGuardar: () -> Unit,
+    onGuardarTemaInvalido: () -> Unit,
     onRestaurarDatos: () -> Unit
 ) {
     Scaffold(
@@ -61,7 +63,13 @@ fun ListaRecordatoriosScreen(
             TopAppBar(
                 title = { Text(stringResource(R.string.titulo_lista)) },
                 actions = {
-                    MenuSimulacion(onSimularVacio, onSimularErrorDeCarga, onSimularErrorAlGuardar, onRestaurarDatos)
+                    IconButton(onClick = onConfiguracion) {
+                        Icon(Icons.Filled.Settings, contentDescription = stringResource(R.string.titulo_configuracion))
+                    }
+                    MenuSimulacion(
+                        onSimularVacio, onSimularErrorDeCarga, onSimularErrorAlGuardar,
+                        onGuardarTemaInvalido, onRestaurarDatos
+                    )
                 }
             )
         },
@@ -104,6 +112,7 @@ private fun MenuSimulacion(
     onSimularVacio: () -> Unit,
     onSimularErrorDeCarga: () -> Unit,
     onSimularErrorAlGuardar: () -> Unit,
+    onGuardarTemaInvalido: () -> Unit,
     onRestaurarDatos: () -> Unit
 ) {
     var abierto by remember { mutableStateOf(false) }
@@ -116,6 +125,7 @@ private fun MenuSimulacion(
             R.string.simular_vacio to onSimularVacio,
             R.string.simular_error_carga to onSimularErrorDeCarga,
             R.string.simular_error_guardado to onSimularErrorAlGuardar,
+            R.string.guardar_tema_invalido to onGuardarTemaInvalido,
             R.string.restaurar_datos to onRestaurarDatos
         )
         opciones.forEach { (texto, accion) ->
@@ -139,7 +149,8 @@ private fun ListaRecordatorios(
     var soloPendientes by rememberSaveable { mutableStateOf(false) }
 
     val pendientes = pendientes(recordatorios)
-    val visibles = ordenarPorPrioridad(if (soloPendientes) pendientes else recordatorios)
+    // El orden ya viene aplicado desde el ViewModel según las preferencias
+    val visibles = if (soloPendientes) pendientes else recordatorios
 
     LazyColumn(
         modifier = modifier,
@@ -175,7 +186,7 @@ private fun ListaRecordatorios(
 @Composable
 private fun ListaPreview(uiState: ListaUiState) {
     RecordatoriosTheme {
-        ListaRecordatoriosScreen(uiState, {}, {}, {}, {}, {}, {}, {})
+        ListaRecordatoriosScreen(uiState, {}, {}, {}, {}, {}, {}, {}, {}, {})
     }
 }
 

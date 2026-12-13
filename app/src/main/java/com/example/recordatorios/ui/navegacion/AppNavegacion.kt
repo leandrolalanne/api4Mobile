@@ -11,10 +11,12 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
+import com.example.recordatorios.ui.screens.ConfiguracionScreen
 import com.example.recordatorios.ui.screens.DetalleRecordatorioScreen
 import com.example.recordatorios.ui.screens.FormularioRecordatorioScreen
 import com.example.recordatorios.ui.screens.ListaRecordatoriosScreen
 import com.example.recordatorios.ui.state.EstadoEnvio
+import com.example.recordatorios.ui.viewmodel.ConfiguracionViewModel
 import com.example.recordatorios.ui.viewmodel.DetalleRecordatorioViewModel
 import com.example.recordatorios.ui.viewmodel.FormularioRecordatorioViewModel
 import com.example.recordatorios.ui.viewmodel.ListaRecordatoriosViewModel
@@ -22,6 +24,7 @@ import com.example.recordatorios.ui.viewmodel.ListaRecordatoriosViewModel
 object Rutas {
     const val LISTA = "lista"
     const val CREAR = "crear"
+    const val CONFIGURACION = "configuracion"
     const val ARG_ID = "id"
     const val DETALLE = "detalle/{$ARG_ID}"
 
@@ -29,7 +32,10 @@ object Rutas {
 }
 
 @Composable
-fun AppNavegacion(navController: NavHostController = rememberNavController()) {
+fun AppNavegacion(
+    configuracionViewModel: ConfiguracionViewModel,
+    navController: NavHostController = rememberNavController()
+) {
     // Se crea fuera del NavHost para poder recargar el listado después de guardar
     val listaViewModel: ListaRecordatoriosViewModel = viewModel()
 
@@ -41,10 +47,12 @@ fun AppNavegacion(navController: NavHostController = rememberNavController()) {
                 uiState = uiState,
                 onCrearRecordatorio = { navController.navigate(Rutas.CREAR) },
                 onRecordatorioClick = { id -> navController.navigate(Rutas.detalle(id)) },
+                onConfiguracion = { navController.navigate(Rutas.CONFIGURACION) },
                 onReintentar = listaViewModel::reintentar,
                 onSimularVacio = listaViewModel::simularVacio,
                 onSimularErrorDeCarga = listaViewModel::simularErrorDeCarga,
                 onSimularErrorAlGuardar = listaViewModel::simularErrorAlGuardar,
+                onGuardarTemaInvalido = configuracionViewModel::guardarTemaInvalido,
                 onRestaurarDatos = listaViewModel::restaurarDatos
             )
         }
@@ -85,6 +93,17 @@ fun AppNavegacion(navController: NavHostController = rememberNavController()) {
 
             DetalleRecordatorioScreen(
                 uiState = uiState,
+                onVolver = { navController.popBackStack() }
+            )
+        }
+
+        composable(Rutas.CONFIGURACION) {
+            val preferencias by configuracionViewModel.preferencias.collectAsStateWithLifecycle()
+            ConfiguracionScreen(
+                preferencias = preferencias,
+                onTemaChange = configuracionViewModel::onTemaChange,
+                onMostrarCompletadosChange = configuracionViewModel::onMostrarCompletadosChange,
+                onOrdenChange = configuracionViewModel::onOrdenChange,
                 onVolver = { navController.popBackStack() }
             )
         }

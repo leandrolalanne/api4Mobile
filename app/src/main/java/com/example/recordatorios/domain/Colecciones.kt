@@ -18,3 +18,16 @@ fun pendientes(recordatorios: List<Recordatorio>): List<Recordatorio> =
 /** De mayor a menor prioridad. */
 fun ordenarPorPrioridad(recordatorios: List<Recordatorio>): List<Recordatorio> =
     recordatorios.sortedByDescending { it.prioridad.nivel }
+
+/** Primero los que vencen antes. Los que no tienen fecha quedan al final. */
+fun ordenarPorFecha(recordatorios: List<Recordatorio>): List<Recordatorio> =
+    recordatorios.sortedWith(compareBy(nullsLast()) { it.fechaLimite })
+
+fun aplicarPreferencias(recordatorios: List<Recordatorio>, preferencias: Preferencias): List<Recordatorio> {
+    val visibles = if (preferencias.mostrarCompletados) recordatorios
+    else recordatorios.filter { it.estado != EstadoRecordatorio.Completado }
+    return when (preferencias.orden) {
+        Orden.FECHA -> ordenarPorFecha(visibles)
+        Orden.PRIORIDAD -> ordenarPorPrioridad(visibles)
+    }
+}
