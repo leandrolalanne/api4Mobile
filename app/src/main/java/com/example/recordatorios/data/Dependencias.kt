@@ -12,6 +12,7 @@ import com.example.recordatorios.data.remoto.crearApi
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import java.io.File
 
 // Nunca se resuelve: el servidor simulado responde antes de salir a internet
 private const val URL_SIMULADA = "https://recordatorios.example/"
@@ -38,7 +39,10 @@ object Dependencias {
 
         val conectividad = app.getSystemService(ConnectivityManager::class.java)
         val api = if (BuildConfig.API_URL.isBlank()) {
-            val servidor = ServidorSimulado(hayRed = { hayRed(conectividad) })
+            val servidor = ServidorSimulado(
+                hayRed = { hayRed(conectividad) },
+                archivo = File(app.filesDir, "servidor_simulado.json")
+            )
             servidorSimulado = servidor
             crearApi(URL_SIMULADA, servidor)
         } else {

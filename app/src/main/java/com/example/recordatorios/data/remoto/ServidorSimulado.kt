@@ -10,6 +10,7 @@ import okhttp3.Request
 import okhttp3.Response
 import okhttp3.ResponseBody.Companion.toResponseBody
 import okio.Buffer
+import java.io.File
 import java.net.SocketTimeoutException
 import java.net.UnknownHostException
 
@@ -21,18 +22,24 @@ enum class ModoServidor { NORMAL, ERROR_SERVIDOR, SOLICITUD_INVALIDA, TIMEOUT }
  * Retrofit, el converter y las excepciones funcionan igual que con un servidor de verdad.
  *
  * @param hayRed sin conexión en el dispositivo responde como si no se pudiera llegar al servidor.
+ * @param archivo donde el servidor guarda sus datos, para que no se pierdan al cerrar la app
+ *        (como en un servidor real). null: solo en memoria, para los tests.
  */
 class ServidorSimulado(
     private val hayRed: () -> Boolean = { true },
-    private val demoraMs: Long = 500
+    private val demoraMs: Long = 500,
+    private val archivo: File? = null
 ) : Interceptor {
 
     @Volatile
     var modo = ModoServidor.NORMAL
 
-    // Arranca con los mismos recordatorios de ejemplo que la app
+    // La primera vez arranca con los mismos recordatorios de ejemplo que la app
     private val registros: MutableMap<Int, RecordatorioDto> =
-        DatosSimulados.recordatorios.associate { it.id to it.aEntity().aDto() }.toMutableMap()
+        (archivo?.takeIf { it.exists() }?.let { json.decodeFromString<List<RecordatorioDto>>(it.readText()) }
+            ?: DatosSimulados.recordatorios.map { it.aEntity().aDto() })
+            .associateBy { it.id }
+            .toMutableMap()
 
     // Corre en los hilos de OkHttp, nunca en el principal: por eso se puede usar sleep
     override fun intercept(chain: Interceptor.Chain): Response {
@@ -58,17 +65,23 @@ class ServidorSimulado(
             pedido.method == "PUT" && id != null -> {
                 val recordatorio = leerCuerpo(pedido).copy(id = id)
                 registros[id] = recordatorio
+                guardarEnArchivo()
                 responder(pedido, 200, json.encodeToString(recordatorio))
             }
 
             // Borrar algo que ya no existe también responde bien, así se puede reintentar
             pedido.method == "DELETE" && id != null -> {
                 registros.remove(id)
+                guardarEnArchivo()
                 responder(pedido, 204, "")
             }
 
             else -> responder(pedido, 404, """{"error":"Ruta inexistente"}""")
         }
+    }
+
+    private fun guardarEnArchivo() {
+        archivo?.writeText(json.encodeToString(registros.values.toList()))
     }
 
     private fun leerCuerpo(pedido: Request): RecordatorioDto {

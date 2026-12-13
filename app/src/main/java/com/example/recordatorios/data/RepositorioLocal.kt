@@ -112,8 +112,9 @@ class RepositorioLocal(
                         dao.actualizarSincronizacion(fila.id, EstadoSync.SINCRONIZADO)
                     }
                 }
-            } catch (e: Exception) {
-                if (e is CancellationException) throw e
+            } catch (e: HttpException) {
+                // El servidor respondió con error: queda marcado para reintentar.
+                // Sin red no se marca nada, sigue pendiente hasta que vuelva la conexión
                 dao.actualizarSincronizacion(fila.id, EstadoSync.ERROR)
                 throw e
             }
