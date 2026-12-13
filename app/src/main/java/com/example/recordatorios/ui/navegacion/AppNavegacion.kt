@@ -11,6 +11,7 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
+import com.example.recordatorios.data.auth.Usuario
 import com.example.recordatorios.ui.screens.ConfiguracionScreen
 import com.example.recordatorios.ui.screens.DetalleRecordatorioScreen
 import com.example.recordatorios.ui.screens.FormularioRecordatorioScreen
@@ -34,10 +35,13 @@ object Rutas {
 @Composable
 fun AppNavegacion(
     configuracionViewModel: ConfiguracionViewModel,
+    usuario: Usuario,
+    onCerrarSesion: () -> Unit,
     navController: NavHostController = rememberNavController()
 ) {
-    // La lista observa Room: al guardar, actualizar o eliminar se actualiza sola
-    val listaViewModel: ListaRecordatoriosViewModel = viewModel()
+    // La lista observa Room: al guardar, actualizar o eliminar se actualiza sola.
+    // Un ViewModel por cuenta: si entra otra, no ve ni por un instante la lista anterior
+    val listaViewModel: ListaRecordatoriosViewModel = viewModel(key = usuario.uid)
 
     NavHost(navController = navController, startDestination = Rutas.LISTA) {
 
@@ -112,6 +116,8 @@ fun AppNavegacion(
             val preferencias by configuracionViewModel.preferencias.collectAsStateWithLifecycle()
             ConfiguracionScreen(
                 preferencias = preferencias,
+                email = usuario.email,
+                onCerrarSesion = onCerrarSesion,
                 onTemaChange = configuracionViewModel::onTemaChange,
                 onMostrarCompletadosChange = configuracionViewModel::onMostrarCompletadosChange,
                 onOrdenChange = configuracionViewModel::onOrdenChange,

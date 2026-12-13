@@ -59,4 +59,18 @@
     <string name="pref_mostrar_completados">Mostrar completados</string>
     <string name="pref_orden">Ordenar recordatorios</string>
     <string name="pref_sincronizacion_automatica">Sincronización automática</string>
+    <string name="cuenta">Cuenta</string>
+    <string name="cerrar_sesion">Cerrar sesión</string>
+
+    <!-- Acceso -->
+    <string name="titulo_ingreso">Ingresá con tu cuenta</string>
+    <string name="titulo_registro">Creá una cuenta</string>
+    <string name="campo_email">Correo electrónico</string>
+    <string name="campo_clave">Contraseña</string>
+    <string name="ingresar">Ingresar</string>
+    <string name="crear_cuenta">Crear cuenta</string>
+    <string name="no_tengo_cuenta">No tengo cuenta, quiero registrarme</string>
+    <string name="ya_tengo_cuenta">Ya tengo cuenta, quiero ingresar</string>
+    <string name="comprobando_sesion">Comprobando la sesión…</string>
+    <string name="sesion_perdida">La sesión ya no es válida. Ingresá de nuevo.</string>
 </resources>

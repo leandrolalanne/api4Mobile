@@ -7,11 +7,14 @@ plugins {
     alias(libs.plugins.ksp)
 }
 
-// La URL del servicio remoto se lee de local.properties (ver local.properties.example)
-val propiedadesLocales = Properties().apply {
-    val archivo = rootProject.file("local.properties")
+// Los datos de cada ambiente se leen de archivos locales que no se suben al repo
+// (ver los .example). Si faltan, el proyecto compila igual con los servicios simulados.
+fun leerPropiedades(nombre: String) = Properties().apply {
+    val archivo = rootProject.file(nombre)
     if (archivo.exists()) archivo.inputStream().use { load(it) }
 }
+val propiedadesLocales = leerPropiedades("local.properties")
+val firebase = leerPropiedades("firebase.properties")
 
 android {
     namespace = "com.example.recordatorios"
@@ -38,6 +41,27 @@ android {
                 enable = true
                 packageScope = setOf("androidx.**", "kotlin.**", "kotlinx.**")
             }
+        }
+    }
+    // desarrollo: login y servidor simulados dentro de la app. pruebas: Firebase.
+    // Se elige en Build Variants, sin tocar nada a mano antes de compilar
+    flavorDimensions += "ambiente"
+    productFlavors {
+        create("desarrollo") {
+            dimension = "ambiente"
+            applicationIdSuffix = ".dev"
+            versionNameSuffix = "-dev"
+            buildConfigField("boolean", "USAR_FIREBASE", "false")
+            buildConfigField("String", "FIREBASE_API_KEY", "\"\"")
+            buildConfigField("String", "FIREBASE_APP_ID", "\"\"")
+            buildConfigField("String", "FIREBASE_PROJECT_ID", "\"\"")
+        }
+        create("pruebas") {
+            dimension = "ambiente"
+            buildConfigField("boolean", "USAR_FIREBASE", "true")
+            buildConfigField("String", "FIREBASE_API_KEY", "\"${firebase.getProperty("apiKey", "")}\"")
+            buildConfigField("String", "FIREBASE_APP_ID", "\"${firebase.getProperty("applicationId", "")}\"")
+            buildConfigField("String", "FIREBASE_PROJECT_ID", "\"${firebase.getProperty("projectId", "")}\"")
         }
     }
     compileOptions {
@@ -75,6 +99,10 @@ dependencies {
     implementation(libs.retrofit.converter.kotlinx.serialization)
     implementation(libs.kotlinx.serialization.json)
     implementation(libs.okhttp.logging.interceptor)
+    implementation(platform(libs.firebase.bom))
+    implementation(libs.firebase.auth)
+    implementation(libs.firebase.firestore)
+    implementation(libs.kotlinx.coroutines.play.services)
     testImplementation(libs.junit)
     testImplementation(libs.kotlinx.coroutines.test)
     androidTestImplementation(platform(libs.androidx.compose.bom))

@@ -14,3 +14,10 @@
 .cxx
 local.properties
 .kotlin
+
+# Configuración y claves locales: no van al repo
+firebase.properties
+keystore.properties
+google-services.json
+*.jks
+*.keystore

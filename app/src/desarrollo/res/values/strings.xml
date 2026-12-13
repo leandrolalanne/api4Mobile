@@ -1,0 +1,4 @@
+<resources>
+    <!-- Así se distingue en el launcher de la versión de pruebas -->
+    <string name="app_name">Recordatorios Dev</string>
+</resources>

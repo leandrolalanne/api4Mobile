@@ -11,6 +11,7 @@ import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -39,6 +40,8 @@ import com.example.recordatorios.ui.theme.RecordatoriosTheme
 @Composable
 fun ConfiguracionScreen(
     preferencias: Preferencias,
+    email: String,
+    onCerrarSesion: () -> Unit,
     onTemaChange: (Tema) -> Unit,
     onMostrarCompletadosChange: (Boolean) -> Unit,
     onOrdenChange: (Orden) -> Unit,
@@ -63,6 +66,10 @@ fun ConfiguracionScreen(
                 .padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
+            Text(stringResource(R.string.cuenta), style = MaterialTheme.typography.titleMedium)
+            Text(email)
+            OutlinedButton(onClick = onCerrarSesion) { Text(stringResource(R.string.cerrar_sesion)) }
+            HorizontalDivider()
             GrupoOpciones(
                 titulo = stringResource(R.string.pref_tema),
                 opciones = Tema.entries,
@@ -148,6 +155,6 @@ private fun OpcionSwitch(
 @Composable
 private fun ConfiguracionPreview() {
     RecordatoriosTheme {
-        ConfiguracionScreen(Preferencias(), {}, {}, {}, {}, {})
+        ConfiguracionScreen(Preferencias(), "ana@correo.com", {}, {}, {}, {}, {}, {})
     }
 }

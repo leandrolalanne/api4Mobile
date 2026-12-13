@@ -1,0 +1,10 @@
+# Copiar como firebase.properties (no se sube al repositorio) y completar con los datos
+# del proyecto de Firebase de pruebas. Están en app/google-services.json o en la consola:
+# Configuración del proyecto > Tus apps > com.example.recordatorios.
+#   apiKey        = client > api_key > current_key
+#   applicationId = client > client_info > mobilesdk_app_id (1:...:android:...)
+#   projectId     = project_info > project_id
+# Si falta, el flavor pruebas usa el login y el servidor simulados.
+apiKey=
+applicationId=
+projectId=
