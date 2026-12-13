@@ -61,7 +61,8 @@ fun AppNavegacion(
                 onSimularVacio = listaViewModel::simularVacio,
                 onSimularErrorAlGuardar = listaViewModel::simularErrorAlGuardar,
                 onGuardarTemaInvalido = configuracionViewModel::guardarTemaInvalido,
-                onModoServidor = listaViewModel::cambiarModoServidor,
+                onModoServidor = if (listaViewModel.usaServidorSimulado) listaViewModel::cambiarModoServidor else null,
+                onLeerOtraCuenta = listaViewModel::leerOtraCuenta,
                 onRestaurarDatos = listaViewModel::restaurarDatos
             )
         }

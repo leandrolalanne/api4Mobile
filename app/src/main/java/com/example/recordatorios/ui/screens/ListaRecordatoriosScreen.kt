@@ -63,7 +63,8 @@ fun ListaRecordatoriosScreen(
     onSimularVacio: () -> Unit,
     onSimularErrorAlGuardar: () -> Unit,
     onGuardarTemaInvalido: () -> Unit,
-    onModoServidor: (ModoServidor) -> Unit,
+    onModoServidor: ((ModoServidor) -> Unit)?,
+    onLeerOtraCuenta: () -> Unit,
     onRestaurarDatos: () -> Unit
 ) {
     val snackbarHostState = remember { SnackbarHostState() }
@@ -87,7 +88,8 @@ fun ListaRecordatoriosScreen(
                         Icon(Icons.Filled.Settings, contentDescription = stringResource(R.string.titulo_configuracion))
                     }
                     MenuSimulacion(
-                        onSimularVacio, onSimularErrorAlGuardar, onGuardarTemaInvalido, onModoServidor, onRestaurarDatos
+                        onSimularVacio, onSimularErrorAlGuardar, onGuardarTemaInvalido, onModoServidor,
+                        onLeerOtraCuenta, onRestaurarDatos
                     )
                 }
             )
@@ -120,13 +122,17 @@ fun ListaRecordatoriosScreen(
     }
 }
 
-/** Opciones para probar los estados de la pantalla con datos simulados. */
+/**
+ * Opciones para probar los estados de la pantalla con datos simulados.
+ * @param onModoServidor null cuando no se usa el servidor simulado (con Firebase).
+ */
 @Composable
 private fun MenuSimulacion(
     onSimularVacio: () -> Unit,
     onSimularErrorAlGuardar: () -> Unit,
     onGuardarTemaInvalido: () -> Unit,
-    onModoServidor: (ModoServidor) -> Unit,
+    onModoServidor: ((ModoServidor) -> Unit)?,
+    onLeerOtraCuenta: () -> Unit,
     onRestaurarDatos: () -> Unit
 ) {
     var abierto by remember { mutableStateOf(false) }
@@ -135,14 +141,18 @@ private fun MenuSimulacion(
         Icon(Icons.Filled.MoreVert, contentDescription = stringResource(R.string.opciones_prueba))
     }
     DropdownMenu(expanded = abierto, onDismissRequest = { abierto = false }) {
-        val opciones = listOf(
-            R.string.simular_vacio to onSimularVacio,
-            R.string.simular_error_guardado to onSimularErrorAlGuardar,
-            R.string.guardar_tema_invalido to onGuardarTemaInvalido,
+        val servidor = if (onModoServidor == null) emptyList() else listOf(
             R.string.servidor_error to { onModoServidor(ModoServidor.ERROR_SERVIDOR) },
             R.string.servidor_rechaza to { onModoServidor(ModoServidor.SOLICITUD_INVALIDA) },
             R.string.servidor_timeout to { onModoServidor(ModoServidor.TIMEOUT) },
-            R.string.servidor_normal to { onModoServidor(ModoServidor.NORMAL) },
+            R.string.servidor_normal to { onModoServidor(ModoServidor.NORMAL) }
+        )
+        val opciones = listOf(
+            R.string.simular_vacio to onSimularVacio,
+            R.string.simular_error_guardado to onSimularErrorAlGuardar,
+            R.string.guardar_tema_invalido to onGuardarTemaInvalido
+        ) + servidor + listOf(
+            R.string.leer_otra_cuenta to onLeerOtraCuenta,
             R.string.restaurar_datos to onRestaurarDatos
         )
         opciones.forEach { (texto, accion) ->
@@ -203,7 +213,7 @@ private fun ListaRecordatorios(
 @Composable
 private fun ListaPreview(uiState: ListaUiState) {
     RecordatoriosTheme {
-        ListaRecordatoriosScreen(uiState, false, null, {}, {}, {}, {}, {}, {}, {}, {}, {}, {})
+        ListaRecordatoriosScreen(uiState, false, null, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {})
     }
 }
 

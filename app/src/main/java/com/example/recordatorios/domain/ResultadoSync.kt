@@ -11,6 +11,9 @@ sealed interface ResultadoSync {
     data class ErrorServidor(val codigo: Int) : ResultadoSync
     data class SolicitudInvalida(val codigo: Int) : ResultadoSync
     object RespuestaInvalida : ResultadoSync
+
+    /** Sin sesión, o el servicio rechazó el pedido porque los datos no son de esta cuenta. */
+    object SinAutorizacion : ResultadoSync
 }
 
 fun ResultadoSync.mensaje(): String = when (this) {
@@ -20,4 +23,5 @@ fun ResultadoSync.mensaje(): String = when (this) {
     is ResultadoSync.ErrorServidor -> "Error del servidor (HTTP $codigo). Los cambios siguen pendientes para el próximo intento."
     is ResultadoSync.SolicitudInvalida -> "El servidor rechazó los datos (HTTP $codigo). Los datos locales se conservaron."
     ResultadoSync.RespuestaInvalida -> "El servidor respondió con un formato inesperado."
+    ResultadoSync.SinAutorizacion -> "La cuenta no tiene permiso sobre esos datos. Los datos locales se conservaron."
 }

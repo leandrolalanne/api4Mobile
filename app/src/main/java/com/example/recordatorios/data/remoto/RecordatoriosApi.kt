@@ -10,7 +10,7 @@ import retrofit2.http.Path
 /** Contrato del servicio: así viaja un recordatorio en el JSON. No llega nunca a Compose. */
 @Serializable
 data class RecordatorioDto(
-    val id: Int,
+    val id: String,
     val titulo: String,
     val descripcion: String? = null,
     val categoria: String,
@@ -28,13 +28,17 @@ data class RecordatorioDto(
  */
 interface RecordatoriosApi {
 
-    @GET("recordatorios")
-    suspend fun listar(): List<RecordatorioDto>
+    @GET("usuarios/{uid}/recordatorios")
+    suspend fun listar(@Path("uid") uid: String): List<RecordatorioDto>
 
-    // PUT con el id local: si se reintenta, el servidor reemplaza el mismo registro en vez de crear otro
-    @PUT("recordatorios/{id}")
-    suspend fun guardar(@Path("id") id: Int, @Body recordatorio: RecordatorioDto): RecordatorioDto
+    // PUT con el id remoto: si se reintenta, el servidor reemplaza el mismo registro en vez de crear otro
+    @PUT("usuarios/{uid}/recordatorios/{id}")
+    suspend fun guardar(
+        @Path("uid") uid: String,
+        @Path("id") id: String,
+        @Body recordatorio: RecordatorioDto
+    ): RecordatorioDto
 
-    @DELETE("recordatorios/{id}")
-    suspend fun eliminar(@Path("id") id: Int)
+    @DELETE("usuarios/{uid}/recordatorios/{id}")
+    suspend fun eliminar(@Path("uid") uid: String, @Path("id") id: String)
 }

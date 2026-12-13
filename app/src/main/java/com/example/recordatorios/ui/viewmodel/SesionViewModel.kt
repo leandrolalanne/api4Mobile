@@ -3,6 +3,7 @@ package com.example.recordatorios.ui.viewmodel
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.recordatorios.data.Dependencias
+import com.example.recordatorios.data.RepositorioRecordatorios
 import com.example.recordatorios.data.auth.ErrorAutenticacion
 import com.example.recordatorios.data.auth.EstadoSesion
 import com.example.recordatorios.data.auth.ServicioAutenticacion
@@ -14,7 +15,8 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 class SesionViewModel(
-    private val autenticacion: ServicioAutenticacion = Dependencias.autenticacion
+    private val autenticacion: ServicioAutenticacion = Dependencias.autenticacion,
+    private val repositorio: RepositorioRecordatorios = Dependencias.repositorio
 ) : ViewModel() {
 
     /** Lo que diga el proveedor: decide si se muestra el acceso o la app. */
@@ -50,5 +52,11 @@ class SesionViewModel(
         }
     }
 
-    fun cerrarSesion() = autenticacion.cerrarSesion()
+    // Primero se limpian los datos de la cuenta que sale y después se cierra la sesión
+    fun cerrarSesion() {
+        viewModelScope.launch {
+            repositorio.alCerrarSesion()
+            autenticacion.cerrarSesion()
+        }
+    }
 }

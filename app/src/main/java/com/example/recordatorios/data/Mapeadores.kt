@@ -15,9 +15,14 @@ import java.time.LocalDate
  * Conversiones entre los tres modelos:
  * Recordatorio (app) <-> RecordatorioEntity (Room) <-> RecordatorioDto (servicio remoto).
  * El DTO nunca se convierte directo al modelo de la app: primero pasa por Room.
+ * El dueño y el id remoto no llegan a la pantalla: los maneja el repositorio.
  */
 
-fun Recordatorio.aEntity(sincronizacion: String = EstadoSync.PENDIENTE) = RecordatorioEntity(
+fun Recordatorio.aEntity(
+    usuarioUid: String?,
+    remotoId: String,
+    sincronizacion: String = EstadoSync.PENDIENTE
+) = RecordatorioEntity(
     id = id,
     titulo = titulo,
     descripcion = descripcion,
@@ -29,7 +34,9 @@ fun Recordatorio.aEntity(sincronizacion: String = EstadoSync.PENDIENTE) = Record
     latitud = ubicacion?.latitud,
     longitud = ubicacion?.longitud,
     ubicacionDescripcion = ubicacion?.descripcion,
-    sincronizacion = sincronizacion
+    sincronizacion = sincronizacion,
+    usuarioUid = usuarioUid,
+    remotoId = remotoId
 )
 
 fun RecordatorioEntity.aDominio() = Recordatorio(
@@ -52,8 +59,9 @@ fun RecordatorioEntity.aDominio() = Recordatorio(
     }
 )
 
+// En el servicio remoto el recordatorio se identifica por el id remoto, no por el de Room
 fun RecordatorioEntity.aDto() = RecordatorioDto(
-    id = id,
+    id = remotoId,
     titulo = titulo,
     descripcion = descripcion,
     categoria = categoria,
@@ -65,9 +73,12 @@ fun RecordatorioEntity.aDto() = RecordatorioDto(
     ubicacion = ubicacionDescripcion
 )
 
-/** Lo que llega del servidor ya está confirmado, por eso queda sincronizado. */
-fun RecordatorioDto.aEntity() = RecordatorioEntity(
-    id = id,
+/**
+ * Lo que llega del servidor ya está confirmado, por eso queda sincronizado.
+ * @param idLocal el id de la fila que ya existe, o 0 si es nuevo en este dispositivo.
+ */
+fun RecordatorioDto.aEntity(idLocal: Int, usuarioUid: String) = RecordatorioEntity(
+    id = idLocal,
     titulo = titulo,
     descripcion = descripcion,
     categoria = categoria,
@@ -77,7 +88,9 @@ fun RecordatorioDto.aEntity() = RecordatorioEntity(
     latitud = latitud,
     longitud = longitud,
     ubicacionDescripcion = ubicacion,
-    sincronizacion = EstadoSync.SINCRONIZADO
+    sincronizacion = EstadoSync.SINCRONIZADO,
+    usuarioUid = usuarioUid,
+    remotoId = id
 )
 
 fun Prioridad.aTexto(): String = when (this) {

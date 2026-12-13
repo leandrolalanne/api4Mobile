@@ -17,6 +17,7 @@
     <string name="servidor_rechaza">Servidor rechaza los datos (400)</string>
     <string name="servidor_timeout">Servidor no responde (timeout)</string>
     <string name="servidor_normal">Servidor normal</string>
+    <string name="leer_otra_cuenta">Leer datos de otra cuenta</string>
     <string name="restaurar_datos">Restaurar datos</string>
     <string name="sincronizar">Sincronizar</string>
 

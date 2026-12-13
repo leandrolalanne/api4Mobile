@@ -25,6 +25,12 @@ interface RepositorioRecordatorios {
 
     fun obtenerCategorias(): List<Categoria>
 
+    /** Borra del dispositivo lo que ya está en el servidor antes de que se cierre la sesión. */
+    suspend fun alCerrarSesion()
+
+    /** Prueba de autorización: pide al servicio los recordatorios de otra cuenta. */
+    suspend fun leerOtraCuenta(): ResultadoSync
+
     // Para probar los estados de la interfaz
     suspend fun vaciar()
     suspend fun restaurar()

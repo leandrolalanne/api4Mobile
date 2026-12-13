@@ -1,6 +1,7 @@
 package com.example.recordatorios
 
 import com.example.recordatorios.data.aDominio
+import com.example.recordatorios.data.aDto
 import com.example.recordatorios.data.aEntity
 import com.example.recordatorios.data.local.EstadoSync
 import com.example.recordatorios.data.textoAPrioridad
@@ -30,7 +31,7 @@ class MapeadoresTest {
 
     @Test
     fun `ida y vuelta entre dominio y entidad conserva los datos`() {
-        val entidad = recordatorio.aEntity(EstadoSync.SINCRONIZADO)
+        val entidad = recordatorio.aEntity("uid-ana", "abc123", EstadoSync.SINCRONIZADO)
         assertEquals("2026-12-20", entidad.fechaLimite)
         assertEquals("EN_CURSO", entidad.estado)
         assertEquals(recordatorio, entidad.aDominio())
@@ -38,9 +39,21 @@ class MapeadoresTest {
 
     @Test
     fun `un cambio local queda pendiente`() {
-        val entidad = recordatorio.aEntity()
+        val entidad = recordatorio.aEntity("uid-ana", "abc123")
         assertEquals(EstadoSync.PENDIENTE, entidad.sincronizacion)
         assertEquals(EstadoSincronizacion.Pendiente, entidad.aDominio().sincronizacion)
+    }
+
+    @Test
+    fun `el remoto usa el id remoto y al volver conserva el id local y el dueño`() {
+        val dto = recordatorio.aEntity("uid-ana", "abc123").aDto()
+        assertEquals("abc123", dto.id)
+
+        val deVuelta = dto.aEntity(idLocal = 7, usuarioUid = "uid-ana")
+        assertEquals(7, deVuelta.id)
+        assertEquals("abc123", deVuelta.remotoId)
+        assertEquals("uid-ana", deVuelta.usuarioUid)
+        assertEquals(EstadoSync.SINCRONIZADO, deVuelta.sincronizacion)
     }
 
     @Test

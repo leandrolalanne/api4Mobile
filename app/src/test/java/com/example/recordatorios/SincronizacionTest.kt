@@ -4,47 +4,66 @@ import com.example.recordatorios.data.DatosSimulados
 import com.example.recordatorios.data.aDto
 import com.example.recordatorios.data.aEntity
 import com.example.recordatorios.data.remoto.ModoServidor
+import com.example.recordatorios.data.remoto.RemotoRetrofit
 import com.example.recordatorios.data.remoto.ServidorSimulado
 import com.example.recordatorios.data.remoto.crearApi
 import com.example.recordatorios.data.traducirError
 import com.example.recordatorios.domain.ResultadoSync
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Test
+import java.io.IOException
 
 /** Retrofit contra el servidor simulado: sin emulador ni internet. */
 class SincronizacionTest {
 
     private var hayRed = true
-    private val servidor = ServidorSimulado(hayRed = { hayRed }, demoraMs = 0)
-    private val api = crearApi("https://recordatorios.example/", servidor)
+    private var uidSesion: String? = "uid-ana"
+    private val servidor = ServidorSimulado(uidSesion = { uidSesion }, hayRed = { hayRed }, demoraMs = 0)
+    private val remoto = RemotoRetrofit(crearApi("https://recordatorios.example/", servidor))
 
-    private suspend fun resultadoDeListar(): ResultadoSync = try {
-        api.listar()
+    private val nuevo = DatosSimulados.recordatorios[0].copy(titulo = "Estudiar Firebase")
+        .aEntity("uid-ana", "abc123").aDto()
+
+    private suspend fun resultadoDeListar(uid: String = "uid-ana"): ResultadoSync = try {
+        remoto.listar(uid)
         ResultadoSync.Ok
     } catch (e: Exception) {
         traducirError(e)
     }
 
     @Test
-    fun `respuesta exitosa trae los recordatorios del servidor`() = runTest {
-        assertEquals(DatosSimulados.recordatorios.size, api.listar().size)
+    fun `una cuenta nueva no tiene recordatorios en el servidor`() = runTest {
+        assertTrue(remoto.listar("uid-ana").isEmpty())
     }
 
     @Test
     fun `guardar dos veces el mismo id no duplica el registro`() = runTest {
-        val nuevo = DatosSimulados.recordatorios[0].copy(id = 50, titulo = "Estudiar Retrofit").aEntity().aDto()
-        api.guardar(50, nuevo)
-        api.guardar(50, nuevo.copy(estado = "EN_CURSO"))
-        val guardados = api.listar().filter { it.id == 50 }
+        remoto.guardar("uid-ana", nuevo)
+        remoto.guardar("uid-ana", nuevo.copy(estado = "EN_CURSO"))
+        val guardados = remoto.listar("uid-ana")
         assertEquals(1, guardados.size)
         assertEquals("EN_CURSO", guardados[0].estado)
     }
 
     @Test
     fun `eliminar quita el registro del servidor`() = runTest {
-        api.eliminar(1)
-        assertEquals(DatosSimulados.recordatorios.size - 1, api.listar().size)
+        remoto.guardar("uid-ana", nuevo)
+        remoto.eliminar("uid-ana", "abc123")
+        assertTrue(remoto.listar("uid-ana").isEmpty())
+    }
+
+    @Test
+    fun `otra cuenta no ve ni puede pedir los recordatorios ajenos`() = runTest {
+        remoto.guardar("uid-ana", nuevo)
+
+        uidSesion = "uid-beto"
+        assertTrue(remoto.listar("uid-beto").isEmpty())
+        assertEquals(ResultadoSync.SinAutorizacion, resultadoDeListar("uid-ana"))
+
+        uidSesion = null
+        assertEquals(ResultadoSync.SinAutorizacion, resultadoDeListar("uid-ana"))
     }
 
     @Test
@@ -61,5 +80,12 @@ class SincronizacionTest {
         servidor.modo = ModoServidor.NORMAL
         hayRed = false
         assertEquals(ResultadoSync.SinConexion, resultadoDeListar())
+    }
+
+    @Test
+    fun `los errores de Firestore llegan traducidos`() {
+        // Así llegan desde RemotoFirestore: permiso denegado y sin confirmación del servidor
+        assertEquals(ResultadoSync.SinAutorizacion, traducirError(SecurityException("PERMISSION_DENIED")))
+        assertEquals(ResultadoSync.SinConexion, traducirError(IOException("Firestore no confirmó el cambio")))
     }
 }

@@ -7,6 +7,7 @@ import com.example.recordatorios.data.RepositorioRecordatorios
 import com.example.recordatorios.data.preferencias.RepositorioPreferencias
 import com.example.recordatorios.data.remoto.ModoServidor
 import com.example.recordatorios.data.remoto.ServidorSimulado
+import com.example.recordatorios.domain.ResultadoSync
 import com.example.recordatorios.domain.aplicarPreferencias
 import com.example.recordatorios.domain.mensaje
 import com.example.recordatorios.ui.state.ListaUiState
@@ -55,6 +56,8 @@ class ListaRecordatoriosViewModel(
         _mensaje.value = null
     }
 
+    val usaServidorSimulado: Boolean = servidorSimulado != null
+
     fun cambiarModoServidor(modo: ModoServidor) {
         servidorSimulado?.modo = modo
     }
@@ -65,6 +68,17 @@ class ListaRecordatoriosViewModel(
 
     fun simularErrorAlGuardar() {
         repositorio.simularErrorAlGuardar()
+    }
+
+    /** La respuesta esperada es que el servicio lo rechace, aunque la app no muestre ese botón normalmente. */
+    fun leerOtraCuenta() {
+        viewModelScope.launch {
+            _mensaje.value = when (val resultado = repositorio.leerOtraCuenta()) {
+                ResultadoSync.SinAutorizacion -> "Acceso denegado: no se pueden leer los recordatorios de otra cuenta."
+                ResultadoSync.Ok -> "Se pudieron leer datos de otra cuenta: revisar las reglas de seguridad."
+                else -> resultado.mensaje()
+            }
+        }
     }
 
     fun restaurarDatos() {

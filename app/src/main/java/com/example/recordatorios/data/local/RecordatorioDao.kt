@@ -12,19 +12,24 @@ import kotlinx.coroutines.flow.Flow
 /**
  * Las consultas que usa la interfaz devuelven Flow: Room las vuelve a ejecutar
  * cada vez que cambia la tabla y la lista se actualiza sola.
+ * Todas las que leen recordatorios filtran por el uid de la sesión.
  */
 @Dao
 interface RecordatorioDao {
 
-    @Query("SELECT * FROM recordatorios WHERE eliminado = 0 ORDER BY id")
-    fun observarTodos(): Flow<List<RecordatorioEntity>>
+    @Query("SELECT * FROM recordatorios WHERE usuario_uid = :uid AND eliminado = 0 ORDER BY id")
+    fun observarTodos(uid: String): Flow<List<RecordatorioEntity>>
 
     /** Filtro por estado: se usa cuando la preferencia oculta los completados. */
-    @Query("SELECT * FROM recordatorios WHERE eliminado = 0 AND estado != 'COMPLETADO' ORDER BY id")
-    fun observarSinCompletados(): Flow<List<RecordatorioEntity>>
+    @Query(
+        "SELECT * FROM recordatorios WHERE usuario_uid = :uid AND eliminado = 0 " +
+            "AND estado != 'COMPLETADO' ORDER BY id"
+    )
+    fun observarSinCompletados(uid: String): Flow<List<RecordatorioEntity>>
 
-    @Query("SELECT * FROM recordatorios WHERE id = :id AND eliminado = 0")
-    fun observarPorId(id: Int): Flow<RecordatorioEntity?>
+    // Con el id de un recordatorio de otra cuenta no devuelve nada
+    @Query("SELECT * FROM recordatorios WHERE id = :id AND usuario_uid = :uid AND eliminado = 0")
+    fun observarPorId(id: Int, uid: String): Flow<RecordatorioEntity?>
 
     @Insert
     suspend fun insertar(recordatorio: RecordatorioEntity): Long
@@ -45,9 +50,15 @@ interface RecordatorioDao {
     @Query("SELECT * FROM recordatorios WHERE id = :id")
     suspend fun buscarPorId(id: Int): RecordatorioEntity?
 
+    @Query("SELECT * FROM recordatorios WHERE remoto_id = :remotoId")
+    suspend fun buscarPorRemotoId(remotoId: String): RecordatorioEntity?
+
     /** Lo que falta enviar al servidor: los pendientes y los que fallaron antes. */
-    @Query("SELECT * FROM recordatorios WHERE sincronizacion != 'SINCRONIZADO'")
-    suspend fun pendientes(): List<RecordatorioEntity>
+    @Query("SELECT * FROM recordatorios WHERE usuario_uid = :uid AND sincronizacion != 'SINCRONIZADO'")
+    suspend fun pendientes(uid: String): List<RecordatorioEntity>
+
+    @Query("SELECT * FROM recordatorios WHERE usuario_uid = :uid AND sincronizacion = 'SINCRONIZADO'")
+    suspend fun sincronizados(uid: String): List<RecordatorioEntity>
 
     @Query("UPDATE recordatorios SET sincronizacion = :estado WHERE id = :id")
     suspend fun actualizarSincronizacion(id: Int, estado: String)
@@ -55,6 +66,17 @@ interface RecordatorioDao {
     @Query("UPDATE recordatorios SET eliminado = 1, sincronizacion = 'PENDIENTE' WHERE id = :id")
     suspend fun marcarEliminado(id: Int)
 
-    @Query("DELETE FROM recordatorios")
-    suspend fun eliminarTodos()
+    @Query("UPDATE recordatorios SET eliminado = 1, sincronizacion = 'PENDIENTE' WHERE usuario_uid = :uid")
+    suspend fun marcarEliminadosDeUsuario(uid: String)
+
+    /** Las filas de antes del login pasan a ser de la primera cuenta que entra. */
+    @Query("UPDATE recordatorios SET usuario_uid = :uid WHERE usuario_uid IS NULL")
+    suspend fun asignarSinDueno(uid: String)
+
+    // Al cerrar sesión: lo sincronizado ya está en Firestore, lo pendiente se conserva oculto
+    @Query("DELETE FROM recordatorios WHERE usuario_uid = :uid AND sincronizacion = 'SINCRONIZADO'")
+    suspend fun eliminarSincronizados(uid: String)
+
+    @Query("DELETE FROM recordatorios WHERE usuario_uid = :uid")
+    suspend fun eliminarDeUsuario(uid: String)
 }
