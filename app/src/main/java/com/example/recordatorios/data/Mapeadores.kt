@@ -2,6 +2,7 @@ package com.example.recordatorios.data
 
 import com.example.recordatorios.data.local.EstadoSync
 import com.example.recordatorios.data.local.RecordatorioEntity
+import com.example.recordatorios.data.remoto.RecordatorioDto
 import com.example.recordatorios.domain.Categoria
 import com.example.recordatorios.domain.EstadoRecordatorio
 import com.example.recordatorios.domain.EstadoSincronizacion
@@ -10,7 +11,11 @@ import com.example.recordatorios.domain.Recordatorio
 import com.example.recordatorios.domain.Ubicacion
 import java.time.LocalDate
 
-/* Conversiones entre el modelo de la app (Recordatorio) y la fila de Room (RecordatorioEntity). */
+/*
+ * Conversiones entre los tres modelos:
+ * Recordatorio (app) <-> RecordatorioEntity (Room) <-> RecordatorioDto (servicio remoto).
+ * El DTO nunca se convierte directo al modelo de la app: primero pasa por Room.
+ */
 
 fun Recordatorio.aEntity(sincronizacion: String = EstadoSync.PENDIENTE) = RecordatorioEntity(
     id = id,
@@ -45,6 +50,34 @@ fun RecordatorioEntity.aDominio() = Recordatorio(
         EstadoSync.ERROR -> EstadoSincronizacion.ConError
         else -> EstadoSincronizacion.Pendiente
     }
+)
+
+fun RecordatorioEntity.aDto() = RecordatorioDto(
+    id = id,
+    titulo = titulo,
+    descripcion = descripcion,
+    categoria = categoria,
+    prioridad = prioridad,
+    estado = estado,
+    fechaLimite = fechaLimite,
+    latitud = latitud,
+    longitud = longitud,
+    ubicacion = ubicacionDescripcion
+)
+
+/** Lo que llega del servidor ya está confirmado, por eso queda sincronizado. */
+fun RecordatorioDto.aEntity() = RecordatorioEntity(
+    id = id,
+    titulo = titulo,
+    descripcion = descripcion,
+    categoria = categoria,
+    prioridad = prioridad,
+    estado = estado,
+    fechaLimite = fechaLimite,
+    latitud = latitud,
+    longitud = longitud,
+    ubicacionDescripcion = ubicacion,
+    sincronizacion = EstadoSync.SINCRONIZADO
 )
 
 fun Prioridad.aTexto(): String = when (this) {

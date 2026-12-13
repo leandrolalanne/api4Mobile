@@ -1,0 +1,5 @@
+# Copiar estas líneas en local.properties (ese archivo no se sube al repositorio).
+
+# URL base del servicio de recordatorios. Tiene que usar https y terminar en "/".
+# Si se deja vacía, la app usa el servidor simulado que responde dentro de la app.
+api.url=

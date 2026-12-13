@@ -32,6 +32,10 @@ class ConfiguracionViewModel(
         viewModelScope.launch { repositorio.guardarOrden(orden) }
     }
 
+    fun onSincronizacionAutomaticaChange(activada: Boolean) {
+        viewModelScope.launch { repositorio.guardarSincronizacionAutomatica(activada) }
+    }
+
     fun guardarTemaInvalido() {
         viewModelScope.launch { repositorio.guardarTemaInvalido() }
     }

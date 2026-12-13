@@ -2,6 +2,7 @@ package com.example.recordatorios.data
 
 import com.example.recordatorios.domain.Categoria
 import com.example.recordatorios.domain.Recordatorio
+import com.example.recordatorios.domain.ResultadoSync
 import kotlinx.coroutines.flow.Flow
 
 /**
@@ -15,6 +16,13 @@ interface RepositorioRecordatorios {
     suspend fun guardar(recordatorio: Recordatorio)
     suspend fun actualizar(recordatorio: Recordatorio)
     suspend fun eliminar(id: Int)
+
+    /** Envía los pendientes y trae lo del servidor. Nunca lanza errores de red: los traduce. */
+    suspend fun sincronizar(): ResultadoSync
+
+    /** Sincroniza sin esperar el resultado, solo si la sincronización automática está activada. */
+    fun sincronizarEnSegundoPlano()
+
     fun obtenerCategorias(): List<Categoria>
 
     // Para probar los estados de la interfaz

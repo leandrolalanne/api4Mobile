@@ -30,6 +30,7 @@ class RepositorioPreferencias(private val dataStore: DataStore<Preferences>) {
         val TEMA = stringPreferencesKey("tema")
         val MOSTRAR_COMPLETADOS = booleanPreferencesKey("mostrar_completados")
         val ORDEN = stringPreferencesKey("orden")
+        val SINCRONIZACION_AUTOMATICA = booleanPreferencesKey("sincronizacion_automatica")
     }
 
     val preferencias: Flow<Preferencias> = dataStore.data
@@ -46,7 +47,8 @@ class RepositorioPreferencias(private val dataStore: DataStore<Preferences>) {
             Preferencias(
                 tema = textoATema(valores[Claves.TEMA]),
                 mostrarCompletados = valores[Claves.MOSTRAR_COMPLETADOS] ?: true,
-                orden = textoAOrden(valores[Claves.ORDEN])
+                orden = textoAOrden(valores[Claves.ORDEN]),
+                sincronizacionAutomatica = valores[Claves.SINCRONIZACION_AUTOMATICA] ?: true
             )
         }
 
@@ -60,6 +62,10 @@ class RepositorioPreferencias(private val dataStore: DataStore<Preferences>) {
 
     suspend fun guardarOrden(orden: Orden) {
         dataStore.edit { it[Claves.ORDEN] = orden.name }
+    }
+
+    suspend fun guardarSincronizacionAutomatica(activada: Boolean) {
+        dataStore.edit { it[Claves.SINCRONIZACION_AUTOMATICA] = activada }
     }
 
     /** Para probar cómo responde la app a un valor que no es una opción válida. */

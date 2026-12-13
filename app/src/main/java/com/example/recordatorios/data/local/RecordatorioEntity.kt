@@ -21,7 +21,9 @@ data class RecordatorioEntity(
     val latitud: Double? = null,
     val longitud: Double? = null,
     @ColumnInfo(name = "ubicacion") val ubicacionDescripcion: String? = null,
-    val sincronizacion: String
+    val sincronizacion: String,
+    // Eliminado sin conexión: se oculta y se borra recién cuando el servidor lo confirma
+    @ColumnInfo(defaultValue = "0") val eliminado: Boolean = false
 )
 
 object EstadoSync {

@@ -43,14 +43,21 @@ fun AppNavegacion(
 
         composable(Rutas.LISTA) {
             val uiState by listaViewModel.uiState.collectAsStateWithLifecycle()
+            val sincronizando by listaViewModel.sincronizando.collectAsStateWithLifecycle()
+            val mensaje by listaViewModel.mensaje.collectAsStateWithLifecycle()
             ListaRecordatoriosScreen(
                 uiState = uiState,
+                sincronizando = sincronizando,
+                mensaje = mensaje,
+                onMensajeMostrado = listaViewModel::onMensajeMostrado,
+                onSincronizar = listaViewModel::sincronizar,
                 onCrearRecordatorio = { navController.navigate(Rutas.CREAR) },
                 onRecordatorioClick = { id -> navController.navigate(Rutas.detalle(id)) },
                 onConfiguracion = { navController.navigate(Rutas.CONFIGURACION) },
                 onSimularVacio = listaViewModel::simularVacio,
                 onSimularErrorAlGuardar = listaViewModel::simularErrorAlGuardar,
                 onGuardarTemaInvalido = configuracionViewModel::guardarTemaInvalido,
+                onModoServidor = listaViewModel::cambiarModoServidor,
                 onRestaurarDatos = listaViewModel::restaurarDatos
             )
         }
@@ -108,6 +115,7 @@ fun AppNavegacion(
                 onTemaChange = configuracionViewModel::onTemaChange,
                 onMostrarCompletadosChange = configuracionViewModel::onMostrarCompletadosChange,
                 onOrdenChange = configuracionViewModel::onOrdenChange,
+                onSincronizacionAutomaticaChange = configuracionViewModel::onSincronizacionAutomaticaChange,
                 onVolver = { navController.popBackStack() }
             )
         }

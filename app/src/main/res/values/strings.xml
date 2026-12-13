@@ -13,7 +13,12 @@
     <string name="simular_vacio">Simular lista vacía</string>
     <string name="simular_error_guardado">Simular error al guardar</string>
     <string name="guardar_tema_invalido">Guardar tema inválido</string>
+    <string name="servidor_error">Servidor con error (503)</string>
+    <string name="servidor_rechaza">Servidor rechaza los datos (400)</string>
+    <string name="servidor_timeout">Servidor no responde (timeout)</string>
+    <string name="servidor_normal">Servidor normal</string>
     <string name="restaurar_datos">Restaurar datos</string>
+    <string name="sincronizar">Sincronizar</string>
 
     <!-- Tarjeta -->
     <string name="prioridad">Prioridad %1$s</string>
@@ -53,4 +58,5 @@
     <string name="pref_tema">Tema</string>
     <string name="pref_mostrar_completados">Mostrar completados</string>
     <string name="pref_orden">Ordenar recordatorios</string>
+    <string name="pref_sincronizacion_automatica">Sincronización automática</string>
 </resources>

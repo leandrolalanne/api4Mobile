@@ -42,6 +42,7 @@ fun ConfiguracionScreen(
     onTemaChange: (Tema) -> Unit,
     onMostrarCompletadosChange: (Boolean) -> Unit,
     onOrdenChange: (Orden) -> Unit,
+    onSincronizacionAutomaticaChange: (Boolean) -> Unit,
     onVolver: () -> Unit
 ) {
     Scaffold(
@@ -82,6 +83,12 @@ fun ConfiguracionScreen(
                 seleccionada = preferencias.orden,
                 texto = { it.texto() },
                 onSeleccion = onOrdenChange
+            )
+            HorizontalDivider()
+            OpcionSwitch(
+                texto = stringResource(R.string.pref_sincronizacion_automatica),
+                activado = preferencias.sincronizacionAutomatica,
+                onCambio = onSincronizacionAutomaticaChange
             )
         }
     }
@@ -141,6 +148,6 @@ private fun OpcionSwitch(
 @Composable
 private fun ConfiguracionPreview() {
     RecordatoriosTheme {
-        ConfiguracionScreen(Preferencias(), {}, {}, {}, {})
+        ConfiguracionScreen(Preferencias(), {}, {}, {}, {}, {})
     }
 }

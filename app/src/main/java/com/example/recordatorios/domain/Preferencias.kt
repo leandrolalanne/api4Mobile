@@ -11,7 +11,8 @@ enum class Orden { FECHA, PRIORIDAD }
 data class Preferencias(
     val tema: Tema = Tema.CLARO,
     val mostrarCompletados: Boolean = true,
-    val orden: Orden = Orden.FECHA
+    val orden: Orden = Orden.FECHA,
+    val sincronizacionAutomatica: Boolean = true
 )
 
 fun Tema.texto(): String = when (this) {

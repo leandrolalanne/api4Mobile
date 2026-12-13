@@ -28,7 +28,7 @@ fun EstadoRecordatorio.texto(): String = when (this) {
 fun EstadoSincronizacion.texto(): String = when (this) {
     EstadoSincronizacion.Pendiente -> "Pendiente de sincronizar"
     EstadoSincronizacion.Sincronizado -> "Sincronizado"
-    EstadoSincronizacion.ConError -> "Error al sincronizar, se va a reintentar"
+    EstadoSincronizacion.ConError -> "Error al sincronizar, se reintenta en la próxima sincronización"
 }
 
 /** Pendiente -> En curso -> Completado. Un completado no avanza más. */

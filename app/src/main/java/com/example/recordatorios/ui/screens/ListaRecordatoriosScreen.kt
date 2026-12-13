@@ -10,6 +10,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.MoreVert
+import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
@@ -19,10 +20,13 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -35,6 +39,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.example.recordatorios.R
 import com.example.recordatorios.data.DatosSimulados
+import com.example.recordatorios.data.remoto.ModoServidor
 import com.example.recordatorios.domain.Prioridad
 import com.example.recordatorios.domain.Recordatorio
 import com.example.recordatorios.domain.filtrarPorPrioridad
@@ -48,23 +53,42 @@ import com.example.recordatorios.ui.theme.RecordatoriosTheme
 @Composable
 fun ListaRecordatoriosScreen(
     uiState: ListaUiState,
+    sincronizando: Boolean,
+    mensaje: String?,
+    onMensajeMostrado: () -> Unit,
+    onSincronizar: () -> Unit,
     onCrearRecordatorio: () -> Unit,
     onRecordatorioClick: (Int) -> Unit,
     onConfiguracion: () -> Unit,
     onSimularVacio: () -> Unit,
     onSimularErrorAlGuardar: () -> Unit,
     onGuardarTemaInvalido: () -> Unit,
+    onModoServidor: (ModoServidor) -> Unit,
     onRestaurarDatos: () -> Unit
 ) {
+    val snackbarHostState = remember { SnackbarHostState() }
+    LaunchedEffect(mensaje) {
+        if (mensaje != null) {
+            snackbarHostState.showSnackbar(mensaje)
+            onMensajeMostrado()
+        }
+    }
+
     Scaffold(
+        snackbarHost = { SnackbarHost(snackbarHostState) },
         topBar = {
             TopAppBar(
                 title = { Text(stringResource(R.string.titulo_lista)) },
                 actions = {
+                    IconButton(onClick = onSincronizar, enabled = !sincronizando) {
+                        Icon(Icons.Filled.Refresh, contentDescription = stringResource(R.string.sincronizar))
+                    }
                     IconButton(onClick = onConfiguracion) {
                         Icon(Icons.Filled.Settings, contentDescription = stringResource(R.string.titulo_configuracion))
                     }
-                    MenuSimulacion(onSimularVacio, onSimularErrorAlGuardar, onGuardarTemaInvalido, onRestaurarDatos)
+                    MenuSimulacion(
+                        onSimularVacio, onSimularErrorAlGuardar, onGuardarTemaInvalido, onModoServidor, onRestaurarDatos
+                    )
                 }
             )
         },
@@ -102,6 +126,7 @@ private fun MenuSimulacion(
     onSimularVacio: () -> Unit,
     onSimularErrorAlGuardar: () -> Unit,
     onGuardarTemaInvalido: () -> Unit,
+    onModoServidor: (ModoServidor) -> Unit,
     onRestaurarDatos: () -> Unit
 ) {
     var abierto by remember { mutableStateOf(false) }
@@ -114,6 +139,10 @@ private fun MenuSimulacion(
             R.string.simular_vacio to onSimularVacio,
             R.string.simular_error_guardado to onSimularErrorAlGuardar,
             R.string.guardar_tema_invalido to onGuardarTemaInvalido,
+            R.string.servidor_error to { onModoServidor(ModoServidor.ERROR_SERVIDOR) },
+            R.string.servidor_rechaza to { onModoServidor(ModoServidor.SOLICITUD_INVALIDA) },
+            R.string.servidor_timeout to { onModoServidor(ModoServidor.TIMEOUT) },
+            R.string.servidor_normal to { onModoServidor(ModoServidor.NORMAL) },
             R.string.restaurar_datos to onRestaurarDatos
         )
         opciones.forEach { (texto, accion) ->
@@ -174,7 +203,7 @@ private fun ListaRecordatorios(
 @Composable
 private fun ListaPreview(uiState: ListaUiState) {
     RecordatoriosTheme {
-        ListaRecordatoriosScreen(uiState, {}, {}, {}, {}, {}, {}, {})
+        ListaRecordatoriosScreen(uiState, false, null, {}, {}, {}, {}, {}, {}, {}, {}, {}, {})
     }
 }
 
