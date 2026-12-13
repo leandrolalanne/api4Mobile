@@ -15,6 +15,7 @@ fun leerPropiedades(nombre: String) = Properties().apply {
 }
 val propiedadesLocales = leerPropiedades("local.properties")
 val firebase = leerPropiedades("firebase.properties")
+val firma = leerPropiedades("keystore.properties")
 
 android {
     namespace = "com.example.recordatorios"
@@ -26,8 +27,9 @@ android {
         applicationId = "com.example.recordatorios"
         minSdk = 26
         targetSdk = 37
-        versionCode = 1
-        versionName = "1.0"
+        // versionCode sube con cada entrega a los testers; versionName es el que leen ellos
+        versionCode = 4
+        versionName = "4.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
@@ -35,11 +37,25 @@ android {
         buildConfigField("String", "API_URL", "\"${propiedadesLocales.getProperty("api.url", "")}\"")
     }
 
+    // La keystore y sus claves no están en el repo. Sin keystore.properties el release sale sin firmar
+    signingConfigs {
+        create("release") {
+            if (!firma.isEmpty) {
+                storeFile = file(firma.getProperty("storeFile"))
+                storePassword = firma.getProperty("storePassword")
+                keyAlias = firma.getProperty("keyAlias")
+                keyPassword = firma.getProperty("keyPassword")
+            }
+        }
+    }
+
     buildTypes {
         release {
+            if (!firma.isEmpty) signingConfig = signingConfigs.getByName("release")
+            // R8 achica y ofusca el código. Por eso el release se prueba instalado:
+            // que debug funcione no garantiza que el release también
             optimization {
                 enable = true
-                packageScope = setOf("androidx.**", "kotlin.**", "kotlinx.**")
             }
         }
     }
